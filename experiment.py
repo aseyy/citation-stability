@@ -69,8 +69,10 @@ def run():
     curves, papers, counts, first = {}, [], Counter(), Counter()
     transitions, stable, flip_bins = Counter(), Counter(), Counter()
     windows = {r: Counter() for r in (.01,.05,.10)}
-    scanned = 0
-    for paper in documents():
+    scanned = pilot = 0
+    for part, paper in ((i, x) for i in range(1, 9) for x in documents([i])):
+        if part > 1 and not pilot:
+            pilot = len(papers)  # papers from part 1, the pilot file
         scanned += 1
         pairs = [(a,b) for a,b in combinations(candidates(paper), 2)
                  if a[0] != b[0] and a[2].lower() != b[2].lower()]
@@ -122,6 +124,9 @@ def run():
     for i,j in [(2,3),(2,4)]:
         summary[f'{METHODS[i-1]} minus {METHODS[j-1]}'] = bootstrap(
             [(p[i]-p[j])/p[0] for p in papers])
+        # Parts 2-8 exclude the pilot file that suggested the weight 0.2.
+        summary[f'parts 2-8: {METHODS[i-1]} minus {METHODS[j-1]}'] = bootstrap(
+            [(p[i]-p[j])/p[0] for p in papers[pilot:]])
     with (OUT/'accuracy.dat').open('w') as f:
         print('weight vector score',file=f)
         for w,h,l in zip(weights,hits,late):

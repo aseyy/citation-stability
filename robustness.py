@@ -48,7 +48,7 @@ def run():
     OUT.mkdir(exist_ok=True)
     idf, fallback, n = fit(documents([1]))
     counts = {'tf': Counter(), 'tfidf': Counter()}
-    hits = Counter()
+    hits, witness = Counter(), {}
     papers = total = 0
     for paper in documents(range(2,9)):
         included = False
@@ -60,9 +60,13 @@ def run():
             for key,rows in [('tf',coefficients((a,b))),('tfidf',weighted_rows((a,b),idf,fallback))]:
                 counts[key][len(reversals(rows))] += 1
                 hits[key] += margin(rows,.2)>1e-12
+                if (paper['Url'], a[0], b[0]) == ('https://aclanthology.org/2021.acl-long.542/', '55', '4'):
+                    witness[key] = dict(roots=reversals(rows), margins=[margin(rows,w) for w in (0,.1,.2,1)])
         papers += included
     report = json.dumps(dict(fit_titles=n, papers=papers, pairs=total,
-                             hits_at_02=hits, reversals=counts), indent=2, sort_keys=True)
+                             hits_at_02=hits, reversals=counts, witness=witness,
+                             idf_examples={k: idf.get(k, fallback) for k in
+                                           ('the','of','to','a','in','that','word','contextualized')}), indent=2, sort_keys=True)
     (OUT/'robustness.json').write_text(report+'\n')
     print(report)
 
