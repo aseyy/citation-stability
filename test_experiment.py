@@ -46,3 +46,10 @@ class WeightTests(unittest.TestCase):
         rows = weighted_rows(pair, {'x':2, 'y':1, 'z':1}, 1)
         self.assertAlmostEqual(margin(rows,0), 2/sqrt(5)+1)
         self.assertAlmostEqual(margin(rows,1), 1/sqrt(6)-1/sqrt(5))
+
+    def test_local_stability_counts_a_pair_once(self):
+        from experiment import near_change
+        self.assertTrue(near_change([.18,.22], .2, .05))
+        self.assertFalse(near_change([], .2, .05))
+        self.assertFalse(near_change([.1,.3], .2, .05))
+        self.assertFalse(near_change([.15,.25], .2, .05))

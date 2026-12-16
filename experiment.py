@@ -21,6 +21,11 @@ def macro(rows):
     return mean(hits / n for n, hits in rows)
 
 
+def near_change(roots, center, radius):
+    """Any reversal strictly inside the window, allowing for roundoff at its edges."""
+    return any(abs(x-center) < radius-1e-12 for x in roots)
+
+
 def certified_signs():
     """Outward rational bounds for the fixed witness at w = i/10."""
     def bounds(n):
@@ -63,6 +68,7 @@ def run():
     late = [0] * len(weights)
     curves, papers, counts, first = {}, [], Counter(), Counter()
     transitions, stable, flip_bins = Counter(), Counter(), Counter()
+    windows = {r: Counter() for r in (.01,.05,.10)}
     scanned = 0
     for paper in documents():
         scanned += 1
@@ -85,7 +91,11 @@ def run():
                 curves[k] = (rows, roots, paper['Url'], pair[0][0], pair[1][0])
             start, end = margin(rows, 0), margin(rows, 1)
             transitions[sign(start),sign(end)] += 1
-            stable[bool(k),sign(margin(rows,.2))] += 1
+            decision = sign(margin(rows,.2))
+            stable[bool(k),decision] += 1
+            for radius, window in windows.items():
+                if near_change(roots,.2,radius):
+                    window[decision] += 1
             for r in roots:
                 flip_bins[min(int(r*20),19)] += 1
             for i,w in enumerate(weights):
@@ -103,7 +113,7 @@ def run():
         (3/sqrt(29),22/sqrt(29)-8/sqrt(10),6,18,220),
         (2/sqrt(29),24/sqrt(29)-7/sqrt(10),3,8,300))) for x,y in zip(row,expected))
     summary = dict(scanned=scanned, papers=len(papers), pairs=total, reversals=counts,
-                   first_only=first, endpoints={str(k):v for k,v in transitions.items()},
+                   first_only=first, local_at_02=windows, endpoints={str(k):v for k,v in transitions.items()},
                    by_reversal_at_02={str(k):v for k,v in stable.items()},
                    examples={k:v[1:] for k,v in curves.items()})
     for i, method in enumerate(METHODS,1):
