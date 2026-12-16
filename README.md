@@ -24,3 +24,9 @@ The helper modules cek_sitasi, semua_pasangan, sensitivitas_bobot and validasi_s
 K. Kobayashi, K. Koyama, H. Narimatsu and Y. Minami, [Dataset Construction for Scientific-Document Writing Support by Extracting Related Work Section and Citations from PDF Papers](https://aclanthology.org/2022.lrec-1.609/), LREC 2022, pp. 5673–5682. Data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Derived counts and figures use masked, tokenized sentences and reference metadata. The input archive is excluded.
 
 The local_at_02 entries count pairs with at least one reversal strictly within 0.01, 0.05 or 0.10 of 0.20, grouped by decision at 0.20. A pair counts once per radius. A tolerance of 1e-12 excludes roots on the window boundaries.
+
+## Certificates and embeddings
+
+[certify.py](certify.py) recomputes every pair with a detected reversal from integer word counts and encloses the margin between roots and at both ends with rational bounds. [results/certificates.json](results/certificates.json) counts pairs whose reported reversals are certified, and pairs whose count is exact by parity and the bound of three.
+
+[embedding.py](embedding.py) repeats the analysis with BAAI/bge-small-en-v1.5 vectors for each masked sentence, title and abstract, embedded separately. It needs numpy and either the cache `embeddings-cache.npz` (not committed) or sentence-transformers. The cache was computed once on a Kaggle GPU with [kaggle/embed.py](kaggle/embed.py) (sentence-transformers 5.7.0, torch 2.11.0). Results are in [results/embedding.json](results/embedding.json). [strip.py](strip.py) turns results/strips.json and results/strips-embedding.json into the decision strip figure.

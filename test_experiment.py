@@ -53,3 +53,9 @@ class WeightTests(unittest.TestCase):
         self.assertFalse(near_change([], .2, .05))
         self.assertFalse(near_change([.1,.3], .2, .05))
         self.assertFalse(near_change([.15,.25], .2, .05))
+
+class CertificateTests(unittest.TestCase):
+    def test_integer_witness_signs(self):
+        from certify import certified_sign
+        data = ((29, 10), [(3, 22, 0, 8, 6, 18, 220), (2, 24, 0, 7, 3, 8, 300)])
+        self.assertEqual([certified_sign(data, w) for w in (0, .1, .2, 1)], [1, -1, 1, -1])

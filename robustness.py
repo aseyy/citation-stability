@@ -9,7 +9,7 @@ from batas_pembalikan import reversals
 from cek_sitasi import dot
 from experiment import OUT, documents
 from semua_pasangan import candidates
-from sensitivitas_bobot import coefficients, margin
+from sensitivitas_bobot import coefficients, margin, sign
 
 
 def words(text):
@@ -48,7 +48,7 @@ def run():
     OUT.mkdir(exist_ok=True)
     idf, fallback, n = fit(documents([1]))
     counts = {'tf': Counter(), 'tfidf': Counter()}
-    hits, witness = Counter(), {}
+    hits, witness, strips = Counter(), {}, {'tf': [], 'tfidf': []}
     papers = total = 0
     for paper in documents(range(2,9)):
         included = False
@@ -58,7 +58,10 @@ def run():
             included = True
             total += 1
             for key,rows in [('tf',coefficients((a,b))),('tfidf',weighted_rows((a,b),idf,fallback))]:
-                counts[key][len(reversals(rows))] += 1
+                roots = reversals(rows)
+                counts[key][len(roots)] += 1
+                if roots:  # winner just after w=0, then the reversal points, for figures/strip
+                    strips[key].append([sign(margin(rows, roots[0]/2)), *roots])
                 hits[key] += margin(rows,.2)>1e-12
                 if (paper['Url'], a[0], b[0]) == ('https://aclanthology.org/2021.acl-long.542/', '55', '4'):
                     witness[key] = dict(roots=reversals(rows), margins=[margin(rows,w) for w in (0,.1,.2,1)])
@@ -68,6 +71,7 @@ def run():
                              idf_examples={k: idf.get(k, fallback) for k in
                                            ('the','of','to','a','in','that','word','contextualized')}), indent=2, sort_keys=True)
     (OUT/'robustness.json').write_text(report+'\n')
+    (OUT/'strips.json').write_text(json.dumps(strips)+'\n')
     print(report)
 
 

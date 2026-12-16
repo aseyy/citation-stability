@@ -6,7 +6,7 @@ import json
 from math import isqrt, sqrt
 from pathlib import Path
 from random import Random
-from statistics import mean
+from statistics import mean, median, quantiles
 from zipfile import ZipFile
 
 from batas_pembalikan import reversals
@@ -24,6 +24,16 @@ def macro(rows):
 def near_change(roots, center, radius):
     """Any reversal strictly inside the window, allowing for roundoff at its edges."""
     return any(abs(x-center) < radius-1e-12 for x in roots)
+
+
+def spearman(xs, ys):
+    def rank(v):
+        r = [0] * len(v)
+        for i, j in enumerate(sorted(range(len(v)), key=v.__getitem__)):
+            r[j] = i
+        return r
+    rx, ry, m = rank(xs), rank(ys), (len(xs)-1) / 2
+    return sum((a-m)*(b-m) for a, b in zip(rx, ry)) / sum((a-m)**2 for a in rx)
 
 
 def certified_signs():
@@ -69,6 +79,8 @@ def run():
     curves, papers, counts, first = {}, [], Counter(), Counter()
     transitions, stable, flip_bins = Counter(), Counter(), Counter()
     windows = {r: Counter() for r in (.01,.05,.10)}
+    # Bisector weight ||t||/||a||: there t + w a points along t/||t|| + a/||a||.
+    bisectors, scaled, near, uniform, single = [], [], 0, 0.0, ([], [])
     scanned = pilot = 0
     for part, paper in ((i, x) for i in range(1, 9) for x in documents([i])):
         if part > 1 and not pilot:
@@ -100,6 +112,15 @@ def run():
                     window[decision] += 1
             for r in roots:
                 flip_bins[min(int(r*20),19)] += 1
+            g = sqrt(sqrt(rows[0][2]/rows[0][4]) * sqrt(rows[1][2]/rows[1][4]))
+            bisectors.append(g)
+            for r in roots:
+                scaled.append(r/g)
+                near += g/2 <= r <= 2*g
+                uniform += min(1, 2*g) - min(1, g/2)  # same window for a uniform point
+            if k == 1:
+                single[0].append(g)
+                single[1].append(roots[0])
             for i,w in enumerate(weights):
                 hits[i] += margin(rows, w) > 1e-12
                 late[i] += (1-w)*start + w*end > 1e-12
@@ -117,7 +138,13 @@ def run():
     summary = dict(scanned=scanned, papers=len(papers), pairs=total, reversals=counts,
                    first_only=first, local_at_02=windows, endpoints={str(k):v for k,v in transitions.items()},
                    by_reversal_at_02={str(k):v for k,v in stable.items()},
-                   examples={k:v[1:] for k,v in curves.items()})
+                   examples={k:v[1:] for k,v in curves.items()},
+                   bisector=dict(weight_deciles=quantiles(bisectors, n=10),
+                                 weight_median=median(bisectors),
+                                 root_over_weight_quartiles=quantiles(scaled, n=4),
+                                 within_factor_2=near/len(scaled),
+                                 within_factor_2_uniform=uniform/len(scaled),
+                                 spearman_single=spearman(*single)))
     for i, method in enumerate(METHODS,1):
         summary[method] = dict(hits=sum(p[i] for p in papers),
                                macro=macro((p[0],p[i]) for p in papers))

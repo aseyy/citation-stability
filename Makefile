@@ -4,6 +4,8 @@ SHA = 5d0b18e43f23472152fa38c839c2c8135c6e1426f6b7b7fff22e784b106ca3d3
 reproduce: data test
 	python3 -B experiment.py
 	python3 -B robustness.py
+	python3 -B certify.py
+	python3 -B strip.py
 	$(MAKE) figures
 
 data: $(DATA)
@@ -18,6 +20,6 @@ test:
 	python3 -B -m unittest
 
 figures:
-	cd figures && for name in accuracy crossings geometry witness; do \
+	cd figures && for name in accuracy crossings geometry witness strip; do \
 	  pdflatex -halt-on-error -interaction=batchmode $$name.tex || exit 1; \
 	done

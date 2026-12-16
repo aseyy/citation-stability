@@ -33,6 +33,24 @@ def candidates(paper):
             yield key, q, title, abstract
 
 
+def contexts(paper):
+    """Masked sentence text for each record that candidates() keeps, in the same order."""
+    kept = [c[0] for c in candidates(paper)]
+    out = []
+    for sentence, ids, n in zip(paper['Sentences'], paper['CitedPaperIndexList'],
+                                paper['CitedNumberList']):
+        if n != 1 or len(ids) != 1:
+            continue
+        key = str(ids[0])
+        text, removed = re.subn(r'%cite\{.*?\}%', ' ', sentence, flags=re.S)
+        if (paper['CitedPaperTitle'].get(key) and paper['CitedPaperText'].get(key)
+                and removed == 1 and '%cite' not in text and re.search('[a-z]', text.lower())
+                and re.search('[a-z]', paper['CitedPaperTitle'][key].lower())):
+            out.append((key, ' '.join(text.split())))
+    assert [k for k, _ in out] == kept
+    return out
+
+
 def document(title, abstract, method):
     t = Counter(re.findall(r'[a-z]+', title.lower()))
     a = Counter(re.findall(r'[a-z]+', abstract.lower()))

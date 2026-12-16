@@ -1,0 +1,27 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{style}
+\input{strip-counts}
+\pgfmathsetmacro\stripMax{max(\stripTF,\stripIDF,\stripEmb)}
+\pgfplotsset{strip/.style={chart,width=6.1cm,height=5.6cm,ymin=0,ymax=\stripMax,
+  ymajorgrids=false,axis on top,enlargelimits=false,xtick={0,.2,.5,1},
+  xticklabels={0,0.2,0.5,1},ytick distance=2000,title style={font=\footnotesize,yshift=-4pt}}}
+\newcommand\panel[3]{%
+  \addplot graphics[xmin=0,xmax=1,ymin=0,ymax=#2]{strip-#1.png};
+  \draw[ink,densely dashed,thin] (axis cs:.2,0)--(axis cs:.2,#2);}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[strip,name=tf,title={Raw counts},ylabel={Pairs with a reversal}]
+\panel{tf}{\stripTF}{}
+\end{axis}
+\begin{axis}[strip,name=idf,at={(tf.east)},anchor=west,xshift=4mm,title={IDF weights},yticklabels={}]
+\panel{tfidf}{\stripIDF}{}
+\end{axis}
+\begin{axis}[strip,name=emb,at={(idf.east)},anchor=west,xshift=4mm,title={Sentence embeddings},yticklabels={}]
+\panel{embedding}{\stripEmb}{}
+\end{axis}
+\node[anchor=north east,font=\footnotesize,align=left,xshift=-1mm,yshift=-1mm] at (emb.north east)
+  {{\color{sea}\rule{3mm}{2mm}}\ Recorded assignment wins\\[1pt]
+   {\color{rust}\rule{3mm}{2mm}}\ Swapped assignment wins\\[1pt]
+   \tikz[baseline=-.6ex]\draw[ink,densely dashed,thin] (0,0)--(3mm,0);\ Chosen weight $w=0.2$};
+\end{tikzpicture}
+\end{document}

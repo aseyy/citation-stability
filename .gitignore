@@ -4,3 +4,4 @@
 *.aux
 __pycache__/
 *.pyc
+embeddings-cache.npz
