@@ -1,11 +1,18 @@
+.DEFAULT_GOAL := reproduce
 DATA = ACL-Citation-Dataset.zip
 SHA = 5d0b18e43f23472152fa38c839c2c8135c6e1426f6b7b7fff22e784b106ca3d3
-.PHONY: reproduce data test figures
+.PHONY: reproduce data test figures reproduce-full
+PYTHON ?= python3
+
+reproduce-full: data test
+	$(PYTHON) -B embedding.py
+	$(MAKE) reproduce
+
 reproduce: data test
-	python3 -B experiment.py
-	python3 -B robustness.py
-	python3 -B certify.py
-	python3 -B strip.py
+	$(PYTHON) -B experiment.py
+	$(PYTHON) -B robustness.py
+	$(PYTHON) -B certify.py
+	$(PYTHON) -B strip.py
 	$(MAKE) figures
 
 data: $(DATA)
@@ -17,7 +24,7 @@ $(DATA):
 	mv $@.tmp $@
 
 test:
-	python3 -B -m unittest
+	$(PYTHON) -B -m unittest
 
 figures:
 	cd figures && for name in accuracy crossings geometry witness strip; do \

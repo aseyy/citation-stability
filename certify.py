@@ -1,11 +1,4 @@
-"""Certify the numerically detected reversals with exact rational bounds.
-
-For every pair with a detected reversal, the sign of M is enclosed at the two
-endpoints and between consecutive roots, using integer word counts and rational
-bounds on each square root. Alternating certified signs prove at least as many
-reversals as reported. Certified endpoint signs fix the parity, and with the
-bound of three this makes a reported count of two or three exact.
-"""
+"""Check every raw-count pair by integer arithmetic and audit detected signs."""
 from collections import Counter
 from fractions import Fraction
 from itertools import combinations
@@ -65,8 +58,85 @@ def integer_data(pair):
     return (idot(x, x), idot(y, y)), refs
 
 
+def sgn(x):
+    return (x > 0) - (x < 0)
+
+
+def radical_sign(a, b, n):
+    """Exact sign of a + b sqrt(n), including when n is a perfect square."""
+    if not a or not b or sgn(a) == sgn(b):
+        return sgn(a or b)
+    return sgn(a) * sgn(a*a - b*b*n)
+
+
+def exact_count(data):
+    """Count strict reversals on (0,1) independently of floating-point roots.
+
+    A node denotes (l/d, (l+1)/d). Use w = (l+(l+1)x)/(d(1+x)).
+    Positive x covers its interior. Clear all denominators before testing signs.
+    """
+    (n1, n2), refs = data
+    n = n1*n2
+
+    # Test proportionality of the two affine numerators by their determinant.
+    (a1,b1,c1,e1,*_), (a2,b2,c2,e2,*_) = refs
+    shared = radical_sign(n2*(a1*b2-a2*b1) + n1*(c1*e2-c2*e1),
+                          a2*e1+c2*b1-a1*e2-c1*b2, n) == 0
+
+    def visit(l, d):
+        # The scaled numerator is X sqrt(n2) - Y sqrt(n1). Store its
+        # endpoints and the quadratic coefficients of its square and norm.
+        nums, squares, norms = [], [], []
+        for p, q, h, k, r, s, u in refs:
+            x, y = d*p+l*q, d*h+l*k
+            X, Y = x+q, y+k
+            nums.append([radical_sign(n2*x, -y, n), radical_sign(n2*X, -Y, n)])
+            squares.append([(n2*x*x+n1*y*y, -2*x*y),
+                            (2*(n2*x*X+n1*y*Y), -2*(x*Y+X*y)),
+                            (n2*X*X+n1*Y*Y, -2*X*Y)])
+            c = d*d*r + s*l*d + u*l*l
+            b = s*d + 2*u*l
+            norms.append([c, 2*c+b, c+b+u])
+
+        a, b = [0]*5, [0]*5
+        for i, scale in ((0, 1), (1, -1)):
+            for j, (h,k) in enumerate(squares[i]):
+                for m, q in enumerate(norms[1-i]):
+                    a[j+m] += scale*h*q
+                    b[j+m] += scale*k*q
+        signs = [radical_sign(h,k,n) for h,k in zip(a,b)]
+        signs = [s for s in signs if s]
+        # One-sided margin sign. When the two projections have the same
+        # sign, divide the squared difference by the sign of their sum.
+        def side(i):
+            f, g = (row[i] or row[1-i] for row in nums)
+            if f != g:
+                return sgn(f-g)
+            return f * (signs[0] if i == 0 else signs[-1]) if signs else 0
+
+        left, right = side(0), side(1)
+        if [0, 0] in nums:  # the remaining affine numerator decides
+            return left, right, int(left*right < 0)
+        changes = sum(x != y for x,y in zip(signs, signs[1:]))
+        # A common interior numerator zero consumes at least two roots of P
+        # with multiplicity. With at most two variations it is the only one.
+        common_zero = shared and nums[0][0]*nums[0][1] < 0
+        if changes <= 1 or (changes == 2 and common_zero):
+            # A zero polynomial has equal or opposite projections throughout.
+            # Otherwise at most one distinct interior root remains.
+            return left, right, int(left*right < 0)
+        if d >= 2**80:
+            raise ArithmeticError("Unresolved repeated root, no count certified")
+        _, before, lower = visit(2*l, 2*d)
+        after, _, upper = visit(2*l+1, 2*d)
+        return left, right, lower + upper + int(before*after < 0)
+
+    return visit(0,1)[2]
+
+
 def run():
     lower, exact, tested = Counter(), Counter(), Counter()
+    all_counts, disagreements = Counter(), 0
     for paper in documents():
         records = list(zip(candidates(paper), contexts(paper)))
         for (a, sa), (b, sb) in combinations(records, 2):
@@ -74,11 +144,14 @@ def run():
                 continue
             rows = coefficients((a, b))
             roots = reversals(rows)
+            data = integer_data(((a[0], sa[1], a[2], a[3]), (b[0], sb[1], b[2], b[3])))
+            k = len(roots)
+            number = exact_count(data)
+            all_counts[number] += 1
+            disagreements += number != k
             if not roots:
                 continue
-            k = len(roots)
             tested[k] += 1
-            data = integer_data(((a[0], sa[1], a[2], a[3]), (b[0], sb[1], b[2], b[3])))
             lo, hi = enclose(data, Fraction(roots[0]/2))
             assert lo - 1e-9 <= margin(rows, roots[0]/2) <= hi + 1e-9  # same pair, same margin
             points = [r/2 for r in roots[:1]] + [(x+y)/2 for x, y in zip(roots, roots[1:])] + [(roots[-1]+1)/2]
@@ -89,7 +162,11 @@ def run():
                 # An even count with the bound of three forces exactly two.
                 if k >= 2 and 0 not in ends and (ends[0] != ends[1]) == (k % 2 == 1):
                     exact[k] += 1
-    report = json.dumps(dict(tested=tested, at_least_reported=lower, exact=exact), indent=2, sort_keys=True)
+    assert sum(all_counts.values()) == 44923 and not disagreements
+    assert lower == tested and max(all_counts) <= 3
+    report = json.dumps(dict(exact_counts=all_counts, disagreements=disagreements,
+                             tested=tested, at_least_reported=lower, exact_by_parity=exact),
+                        indent=2, sort_keys=True)
     (OUT / 'certificates.json').write_text(report + '\n')
     print(report)
 

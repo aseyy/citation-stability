@@ -54,7 +54,7 @@ def run():
     vec = lambda s: E[index[s]]
     weights = [i/100 for i in range(101)]
     counts, bins, hits = Counter(), Counter(), [0] * len(weights)
-    common, common_hits, strips = Counter(), 0, []  # parts 2-8, the pairs used in robustness.py
+    common, common_hits, strips = Counter(), [0]*101, []  # parts 2-8, the pairs used in robustness.py
     rows_by_paper, witness, min_q = [], None, 1.0
     for part, url, pairs in papers:
         paper_hits = Counter()
@@ -73,11 +73,12 @@ def run():
                 bins[min(int(x*20), 19)] += 1
             if part > 1:
                 common[len(roots)] += 1
-                common_hits += margin(rows, .2) > 1e-12
                 if roots:
                     strips.append([sign(margin(rows, roots[0]/2)), *roots])
             for i, w in enumerate(weights):
                 hit = margin(rows, w) > 1e-12
+                if part > 1:
+                    common_hits[i] += hit
                 hits[i] += hit
                 paper_hits[i] += hit
             if (url, k1, k2) == WITNESS:
@@ -87,6 +88,9 @@ def run():
     assert total == 44923 and len(rows_by_paper) == 6932
     best = max(range(len(weights)), key=lambda i: hits[i])
     deltas = [(h[20] - h[100]) / n for _, n, h in rows_by_paper]
+    assert sum(common.values()) == 39967
+    subset = dict(reversals=common, hits_at_02=common_hits[20], bisector_hits=common_hits[100],
+                  grid_best=dict(weight=common_hits.index(max(common_hits))/100, hits=max(common_hits)))
     summary = dict(model=MODEL, texts=len(texts), pairs=total, reversals=counts,
                    reversal_bins={(i+.5)/20: bins[i] for i in range(20)},
                    hits={w: hits[i] for i, w in ((0, 0), (20, .2), (100, 1))},
@@ -94,7 +98,7 @@ def run():
                    macro={w: float(np.mean([h[i]/n for _, n, h in rows_by_paper]))
                           for i, w in ((0, 0), (20, .2), (100, 1))},
                    **{'bobot 0.2 minus bobot 1': bootstrap(deltas)},
-                   min_squared_norm=min_q, witness=witness, parts_2_8=dict(reversals=common, hits_at_02=common_hits))
+                   min_squared_norm=min_q, witness=witness, parts_2_8=subset)
     (OUT / 'strips-embedding.json').write_text(json.dumps(strips) + '\n')
     report = json.dumps(summary, indent=2, sort_keys=True)
     (OUT / 'embedding.json').write_text(report + '\n')

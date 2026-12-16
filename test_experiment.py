@@ -59,3 +59,54 @@ class CertificateTests(unittest.TestCase):
         from certify import certified_sign
         data = ((29, 10), [(3, 22, 0, 8, 6, 18, 220), (2, 24, 0, 7, 3, 8, 300)])
         self.assertEqual([certified_sign(data, w) for w in (0, .1, .2, 1)], [1, -1, 1, -1])
+
+    def test_exact_sign_with_rational_and_irrational_radicals(self):
+        from certify import radical_sign
+        self.assertEqual(radical_sign(6, -2, 9), 0)
+        self.assertEqual(radical_sign(7, -5, 2), -1)
+        self.assertEqual(radical_sign(-7, 5, 2), 1)
+
+    def test_one_zero_projection_and_one_non_dyadic_root(self):
+        from certify import exact_count
+        data = ((37,28), [(0,0,0,0,9,2,7), (2,19,1,35,8,48,482)])
+        self.assertEqual(exact_count(data), 1)
+
+    def test_shared_affine_zero_survives_squaring(self):
+        from certify import exact_count
+        data = ((18,21), [(4,10,3,13,8,10,130), (4,10,3,13,10,14,130)])
+        self.assertEqual(exact_count(data), 1)
+
+    def test_exact_count_original_branch_and_edge_cases(self):
+        from certify import exact_count
+        # For n1=n2=1 these rows give projected numerators p1-p2 + (q1-q2)w.
+        a = (1,0,0,0,1,0,0)
+        for b, expected in [
+            (a, 0), ((0,0,1,0,1,0,0), 0),
+            ((0,2,0,0,1,0,0), 1),  # midpoint
+            ((0,0,0,2,1,0,0), 0),  # spurious root
+            ((1,1,0,0,1,0,0), 0),  # endpoint tie
+            ((2,0,0,0,5,-4,4), 0),  # tangency
+        ]:
+            self.assertEqual(exact_count(((1,1), [a,b])), expected)
+        self.assertEqual(exact_count(((1,1), [(0,3,1,0,1,0,0),(1,0,0,3,1,0,0)])),1)
+        witness = ((29, 10), [(3,22,0,8,6,18,220), (2,24,0,7,3,8,300)])
+        self.assertEqual(exact_count(witness), 3)
+
+
+class SensitivityTests(unittest.TestCase):
+    def test_individual_bisectors(self):
+        from robustness import bisector_margin
+        rows = ((2,0,4,0,1), (0,1,1,0,9))
+        self.assertAlmostEqual(bisector_margin(rows), 1/sqrt(2)-1/sqrt(18))
+        self.assertEqual(bisector_margin(((1,0,1,0,0), (0,0,1,0,0))), 1)
+
+    def test_remove_term_before_normalization(self):
+        from robustness import ablate
+        pair = (('1', 'x y', 'x y', 'z'), ('2', 'z', 'z', 'x'))
+        result = ablate(pair, ['x'])
+        self.assertAlmostEqual(result['margins'][0], 2)
+        self.assertEqual(result['exact_count'], 0)
+
+    def test_average_ranks_for_ties(self):
+        from experiment import spearman
+        self.assertAlmostEqual(spearman([1,1,2], [1,2,3]), sqrt(3)/2)

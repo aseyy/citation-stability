@@ -28,12 +28,20 @@ def near_change(roots, center, radius):
 
 def spearman(xs, ys):
     def rank(v):
-        r = [0] * len(v)
-        for i, j in enumerate(sorted(range(len(v)), key=v.__getitem__)):
-            r[j] = i
-        return r
-    rx, ry, m = rank(xs), rank(ys), (len(xs)-1) / 2
-    return sum((a-m)*(b-m) for a, b in zip(rx, ry)) / sum((a-m)**2 for a in rx)
+        ordered = sorted(range(len(v)), key=v.__getitem__)
+        ranks = [0] * len(v)
+        start = 0
+        while start < len(v):
+            end = start+1
+            while end < len(v) and v[ordered[end]] == v[ordered[start]]:
+                end += 1
+            for i in ordered[start:end]:
+                ranks[i] = (start+end-1)/2
+            start = end
+        return ranks
+    rx, ry, m = rank(xs), rank(ys), (len(xs)-1)/2
+    denominator = sqrt(sum((a-m)**2 for a in rx) * sum((b-m)**2 for b in ry))
+    return sum((a-m)*(b-m) for a, b in zip(rx, ry)) / denominator
 
 
 def certified_signs():

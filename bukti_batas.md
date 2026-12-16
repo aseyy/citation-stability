@@ -75,8 +75,18 @@ for i, expected in [(0, 1), (1, -1), (2, 1), (10, -1)]:
 
 ## Cakupan eksperimen
 
-Jalankan `python3 -B batas_pembalikan.py` dari folder ini. Skrip mencari kandidat akar polinom secara numerik, kemudian memeriksa perubahan tanda pada margin asli. Hasil bukan sertifikasi eksak setiap pasangan. Penghitungan dapat melewatkan akar yang nyaris berimpit. Bukti matematis dan contoh di atas tidak bergantung pada pemindaian grid.
+Jalankan `python3 -B batas_pembalikan.py` dari folder ini. Skrip mencari kandidat akar polinom secara numerik, kemudian memeriksa perubahan tanda pada margin asli. Pencarian numerik saja dapat melewatkan akar yang nyaris berimpit. Pemeriksaan eksak terpisah untuk hitungan kata mentah dijelaskan di bawah. Bukti matematis dan contoh di atas tidak bergantung pada pemindaian grid.
 
 Dari 44.923 pasangan dalam 6.932 artikel, ditemukan 37.197 tanpa pembalikan, 7.637 dengan satu, 88 dengan dua, dan satu dengan tiga. Pasangan dari artikel yang sama tidak independen. Frekuensi yang dilaporkan hanya berlaku untuk sampel, tokenisasi, dan representasi ini. Klaim batas tidak berlaku otomatis untuk lebih dari dua kandidat, bobot yang berubah terpisah, atau representasi nonlinier lain.
 
 Pembanding yang mudah diperiksa adalah interpolasi margin $(1-x)M(0)+xM(1)$. Bentuk ini afin sehingga hanya bisa berbalik paling banyak satu kali. Perbandingan tersebut mengisolasi perbedaan antara mencampur skor akhir dan mencampur vektor sebelum normalisasi.
+
+## Pemeriksaan eksak pada semua pasangan frekuensi mentah
+
+Misalkan panjang kuadrat dua kalimat sebelum normalisasi ialah $n_1,n_2$. Setelah mengalikan $P$ dengan $n_1n_2$, setiap koefisien berbentuk $A+B\sqrt{n_1n_2}$ untuk bilangan bulat $A,B$. Jika tandanya berlawanan, bandingkan $A^2$ dengan $B^2n_1n_2$ menggunakan bilangan bulat.
+
+Di setiap interval terbuka $(l/d,(l+1)/d)$, substitusi $w=(l+(l+1)x)/(d(1+x))$ memetakan $x>0$ ke interior interval. Kalikan dengan $d^4(1+x)^4$ yang positif. Menurut [aturan tanda Descartes, Teorema 2](https://doi.org/10.1016/j.jsc.2005.02.004), banyaknya variasi tanda koefisien tak nol membatasi jumlah akar positif dengan multiplisitas. Jika variasi paling banyak satu, cukup bandingkan tanda margin asli tepat di dalam kedua ujung. Jika variasinya dua dan kedua pembilang memiliki nol bersama di interior, akar berlipat ini menghabiskan kedua kemungkinan akar.
+
+Ketika tanda pembilang berbeda, tanda margin mengikuti urutan kedua tanda itu. Ketika keduanya sama dan tidak nol, tanda margin sama dengan tanda polinom dikali tanda pembilang pertama karena faktor jumlah memiliki tanda tersebut. Gunakan koefisien tak nol pertama dan terakhir untuk limit tanda dari dalam interval. Jika satu pembilang identik nol, fungsi lainnya menentukan keputusan. Jika polinom identik nol, kedua fungsi berimpit atau berlawanan dan hanya mungkin berganti tanda di nol bersama.
+
+Untuk kasus lain, bagi dua lalu tambahkan satu jika tanda di kedua sisi titik potong berlawanan. Batas 80 tingkat memicu galat bila belum tuntas. Semua pasangan selesai dan jumlah pembalikannya cocok dengan pencarian numerik. Lokasi akar dilaporkan sebagai pendekatan. Hitungan TF-IDF dan embedding tidak termasuk verifikasi eksak ini.

@@ -4,8 +4,15 @@
     "2": 88,
     "3": 1
   },
-  "exact": {
+  "disagreements": 0,
+  "exact_by_parity": {
     "2": 86,
+    "3": 1
+  },
+  "exact_counts": {
+    "0": 37197,
+    "1": 7637,
+    "2": 88,
     "3": 1
   },
   "tested": {
