@@ -1,0 +1,16 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[chart,xmax=.4,xtick distance=.1,ymin=-6,ymax=14,
+ylabel={Margin $M(w)$ in thousandths},ytick={-5,0,5,10},legend pos=north east]
+\draw[ink,thin] (axis cs:0,0)--(axis cs:.4,0);
+\addplot[vector] table[x=weight,y=margin]{../results/witness.dat};
+\addlegendentry{Recorded minus swapped}
+\addplot[only marks,mark=*,mark size=1.75pt,rust] coordinates {(.024845,0) (.149447,0) (.291840,0)};
+\addlegendentry{Reversal}
+\foreach \x/\lab in {.037/.025,.149447/.149,.291840/.292}{
+\edef\temp{\noexpand\node[above=3pt,font=\noexpand\scriptsize,text=rust] at (axis cs:\x,0){\lab};}\temp}
+\end{axis}
+\end{tikzpicture}
+\end{document}

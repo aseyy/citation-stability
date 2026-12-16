@@ -1,0 +1,13 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[chart,ymin=82,ymax=90,ytick distance=2,
+ylabel={Recorded assignments recovered (\%)},legend pos=south east]
+\addplot[vector] table[x=weight,y=vector]{../results/accuracy.dat};
+\addlegendentry{Vector mixing}
+\addplot[score] table[x=weight,y=score]{../results/accuracy.dat};
+\addlegendentry{Endpoint score mixing}
+\end{axis}
+\end{tikzpicture}
+\end{document}

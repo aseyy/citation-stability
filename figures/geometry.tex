@@ -1,0 +1,19 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}[>=stealth,font=\footnotesize]
+\fill[rust!7] (-3.6,-.65) rectangle (0,3);
+\fill[sea!7] (0,-.65) rectangle (3.6,3);
+\draw[ink,dashed] (0,-.65)--(0,3) node[above] {$v^\perp$};
+\draw[ink,->,thick] (-3.3,0)--(3.3,0) node[below] {$v$};
+\draw[sea,->,very thick] (0,0)--(2.5,1.85) node[above] {$\Delta d(w_1)$};
+\draw[rust,->,very thick] (0,0)--(-1.65,1.35) node[above] {$\Delta d(w_2)$};
+\draw[sea,dashed] (2.5,1.85)--(2.5,0);
+\draw[rust,dashed] (-1.65,1.35)--(-1.65,0);
+\fill[ink] (0,0) circle (1.2pt) node[below] {$0$};
+\node[text=sea] at (1.85,2.67) {Recorded assignment};
+\node[text=rust] at (-1.85,2.67) {Swapped assignment};
+\node[text=sea] at (1.7,-.34) {$M>0$};
+\node[text=rust] at (-1.7,-.34) {$M<0$};
+\end{tikzpicture}
+\end{document}

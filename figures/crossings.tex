@@ -1,0 +1,11 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[chart,ymin=0,ymax=2350,ytick distance=500,ylabel={Sign changes per bin}]
+\addplot[ybar,bar width=8.6pt,fill=sea,draw=white,line width=.5pt] table[x=weight,y=count]{../results/crossings.dat};
+\draw[ink,thin] (axis cs:.1,1770) -- (axis cs:.20,1770)
+node[right,font=\footnotesize,align=left]{3,452 of 7,816 changes\\occur before $w=0.10$};
+\end{axis}
+\end{tikzpicture}
+\end{document}

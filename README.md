@@ -1,0 +1,24 @@
+# Cosine-based pairwise citation matching
+
+Two sentences and two references admit two assignments. This experiment removes the citation anchors and checks which assignment has the higher total cosine similarity. The document vector is the normalized sum of a title and a weighted abstract. The reference assignment comes from the published text. A match cannot establish that a citation supports a claim.
+
+## Reproduction
+
+Run from the repository root on Linux with Python 3.10+, GNU Make, curl and sha256sum. For PDF graphics install pdfLaTeX with standalone, TikZ and PGFPlots 1.18. Python uses only the standard library.
+
+- `make test` runs the offline unit tests.
+- `make data` downloads the [ACL Citation Dataset](https://github.com/citation-minami-lab/acl-citation-dataset) and verifies its SHA-256. The input is the GitHub main ZIP at revision 2817a40789373ce54e9dbafea64c016290bf105b. If the branch changes, supply the original archive as `ACL-Citation-Dataset.zip`. Verification fails on a different archive.
+- `make reproduce` checks the data and tests, computes both experiments and rebuilds the four plots. For numbers only, run `make data test && python3 -B experiment.py && python3 -B robustness.py`.
+- `make figures` only rebuilds the PDF figures from the committed aggregate data.
+
+## What to check
+
+[Proof and witness](bukti_batas.md) explains why the maximum is three. [experiment.py](experiment.py) verifies the witness coefficients against the raw dataset and encloses four signs with rational arithmetic. [batas_pembalikan.py](batas_pembalikan.py) finds numerical sign changes using polynomial subdivision and the original margin. Very close roots may be missed. The 101-point accuracy grid is separate from root finding.
+
+[Summary](results/summary.json) includes 44,923 pairs from 6,932 papers, 7,726 pairs with reversals and two percentile intervals from 2,000 paired paper-level bootstrap replicates (seed 2123). Keys use Indonesian labels. Judul means title only, bobot means weight and norma disamakan means equal field norms. Signs +1, 0 and -1 mean recorded, tied and swapped. Ties remain in the denominator. [Robustness](results/robustness.json) compares raw counts with smoothed TF-IDF fitted on part 1 and evaluated on parts 2–8. Cited titles may recur across parts. This is an exploratory check.
+
+The helper modules cek_sitasi, semua_pasangan, sensitivitas_bobot and validasi_sitasi include earlier pilot runs. These have different sampling or grid rules. Use the two main experiments above for the paper.
+
+## Data attribution
+
+K. Kobayashi, K. Koyama, H. Narimatsu and Y. Minami, [Dataset Construction for Scientific-Document Writing Support by Extracting Related Work Section and Citations from PDF Papers](https://aclanthology.org/2022.lrec-1.609/), LREC 2022, pp. 5673–5682. Data under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Derived counts and figures use masked, tokenized sentences and reference metadata. The input archive is excluded.

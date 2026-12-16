@@ -1,0 +1,15 @@
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\definecolor{ink}{HTML}{153654}
+\definecolor{sea}{HTML}{007570}
+\definecolor{rust}{HTML}{AE430B}
+\pgfplotsset{chart/.style={
+width=8.9cm,height=5.4cm,axis lines*=left,
+axis line style={ink!70},tick style={ink!65},tick align=outside,
+ymajorgrids,grid style={ink!14},scaled ticks=false,
+every axis/.append style={font=\footnotesize},
+tick label style={font=\footnotesize},label style={font=\footnotesize},
+legend style={font=\footnotesize,draw=none,fill=white,cells={anchor=west}},
+xmin=0,xmax=1,xtick distance=.2,xlabel={Abstract weight $w$}},
+vector/.style={sea,line width=1.1pt,no marks},
+score/.style={rust,dashed,line width=1pt,no marks}}
