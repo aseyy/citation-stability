@@ -12,6 +12,7 @@ import json
 import numpy as np
 
 from batas_pembalikan import reversals
+from controls import fit_titles, title_overlap
 from experiment import OUT, BASE, bootstrap, documents
 from semua_pasangan import candidates, contexts
 from sensitivitas_bobot import margin, sign
@@ -46,6 +47,8 @@ def embed(texts):
 
 
 def run():
+    titles = fit_titles()
+    unseen = Counter()
     papers = load_pairs()
     texts = sorted({x for _, _, pairs in papers for pair in pairs for r in pair for x in r[1:]})
     index = {t: i for i, t in enumerate(texts)}
@@ -73,6 +76,10 @@ def run():
                 bins[min(int(x*20), 19)] += 1
             if part > 1:
                 common[len(roots)] += 1
+                if title_overlap(titles,t1,t2) == 0:
+                    unseen.update(pairs=1, unstable=int(bool(roots)),
+                                  hits_02=int(margin(rows,.2)>1e-12),
+                                  bisector_hits=int(margin(rows,1)>1e-12))
                 if roots:
                     strips.append([sign(margin(rows, roots[0]/2)), *roots])
             for i, w in enumerate(weights):
@@ -89,7 +96,8 @@ def run():
     best = max(range(len(weights)), key=lambda i: hits[i])
     deltas = [(h[20] - h[100]) / n for _, n, h in rows_by_paper]
     assert sum(common.values()) == 39967
-    subset = dict(reversals=common, hits_at_02=common_hits[20], bisector_hits=common_hits[100],
+    assert unseen["pairs"] == 14076
+    subset = dict(unseen=unseen, reversals=common, hits_at_02=common_hits[20], bisector_hits=common_hits[100],
                   grid_best=dict(weight=common_hits.index(max(common_hits))/100, hits=max(common_hits)))
     summary = dict(model=MODEL, texts=len(texts), pairs=total, reversals=counts,
                    reversal_bins={(i+.5)/20: bins[i] for i in range(20)},

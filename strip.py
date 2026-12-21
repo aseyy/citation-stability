@@ -54,6 +54,7 @@ def run():
     for name, entries in data.items():
         png(BASE / f'figures/strip-{name}.png', render(entries, per_row))
         # The image covers whole blocks, so its top edge is a multiple of per_row.
+        macros.append(f'\\def\\pairs{MACRO[name]}{{{len(entries):,}}}')
         macros.append(f'\\def\\strip{MACRO[name]}'
                       f'{{{ceil(len(entries)/per_row)*per_row}}}% {len(entries)} pairs')
     (BASE / 'figures/strip-counts.tex').write_text('\n'.join(macros) + '\n')

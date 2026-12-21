@@ -11,6 +11,7 @@ reproduce-full: data test
 reproduce: data test
 	$(PYTHON) -B experiment.py
 	$(PYTHON) -B robustness.py
+	$(PYTHON) -B controls.py
 	$(PYTHON) -B certify.py
 	$(PYTHON) -B strip.py
 	$(MAKE) figures

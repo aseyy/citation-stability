@@ -31,6 +31,12 @@
       "0": 37714,
       "1": 2251,
       "2": 2
+    },
+    "unseen": {
+      "bisector_hits": 13154,
+      "hits_02": 12922,
+      "pairs": 14076,
+      "unstable": 769
     }
   },
   "reversal_bins": {

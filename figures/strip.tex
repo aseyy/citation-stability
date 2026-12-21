@@ -10,13 +10,13 @@
   \draw[ink,densely dashed,thin] (axis cs:.2,0)--(axis cs:.2,#2);}
 \begin{document}
 \begin{tikzpicture}
-\begin{axis}[strip,name=tf,title={Raw counts},ylabel={Pairs with a reversal}]
+\begin{axis}[strip,name=tf,title={Counts (\pairsTF)},ylabel={Pairs with a reversal}]
 \panel{tf}{\stripTF}{}
 \end{axis}
-\begin{axis}[strip,name=idf,at={(tf.east)},anchor=west,xshift=4mm,title={IDF weights},yticklabels={}]
+\begin{axis}[strip,name=idf,at={(tf.east)},anchor=west,xshift=4mm,title={TF-IDF (\pairsIDF)},yticklabels={}]
 \panel{tfidf}{\stripIDF}{}
 \end{axis}
-\begin{axis}[strip,name=emb,at={(idf.east)},anchor=west,xshift=4mm,title={Sentence embeddings},yticklabels={}]
+\begin{axis}[strip,name=emb,at={(idf.east)},anchor=west,xshift=4mm,title={BGE (\pairsEmb)},yticklabels={}]
 \panel{embedding}{\stripEmb}{}
 \end{axis}
 \node[anchor=north east,font=\footnotesize,align=left,xshift=-1mm,yshift=-1mm] at (emb.north east)

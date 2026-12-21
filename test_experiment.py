@@ -110,3 +110,31 @@ class SensitivityTests(unittest.TestCase):
     def test_average_ranks_for_ties(self):
         from experiment import spearman
         self.assertAlmostEqual(spearman([1,1,2], [1,2,3]), sqrt(3)/2)
+
+
+class ControlTests(unittest.TestCase):
+    def test_unit_fields_preserve_title_and_end_at_bisector(self):
+        from controls import unit_fields
+        from robustness import bisector_margin
+        rows = ((1,2,4,6,9), (2,-1,5,1,3))
+        unit = unit_fields(rows)
+        self.assertAlmostEqual(margin(unit,0), margin(rows,0))
+        self.assertAlmostEqual(margin(unit,1), bisector_margin(rows))
+        self.assertEqual(unit[0], (0.5,2/3,1,1,1))
+
+    def test_review_budget_and_strict_errors(self):
+        from controls import compare
+        # Rows are absolute margin, distance to reversal, strict error, paper.
+        rows = [(0,9,False,0),(.1,.02,True,0),(.2,.05,True,1),(.3,.01,True,1)]
+        self.assertEqual(compare(rows,.05), dict(budget=2,local=2,margin=1,overlap=1))
+
+    def test_resampled_budget_can_split_copies_of_one_pair(self):
+        from controls import margin_errors
+        ordered = [(.01,9,True,0),(.02,9,False,1),(.03,9,True,2)]
+        self.assertEqual(margin_errors(ordered,[2,0,3],3),3)
+        self.assertEqual(margin_errors(ordered,[0,3,0],2),0)
+
+    def test_new_title_filter_is_case_insensitive_and_requires_both(self):
+        from controls import title_overlap
+        self.assertEqual(title_overlap({'a'}, 'A','B'),1)
+        self.assertEqual(title_overlap({'a'}, 'b','c'),0)

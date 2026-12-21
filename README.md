@@ -21,7 +21,9 @@ def margin(rows, w):
 | Tables I and III, raw-count example and recovery | [experiment.py](experiment.py) | [summary.json](results/summary.json) |
 | Table II, exact reversal counts | [certify.py](certify.py) | [certificates.json](results/certificates.json) |
 | Table IV, common set of 39,967 pairs | [robustness.py](robustness.py), [embedding.py](embedding.py) | [Term weights](results/robustness.json), [BGE](results/embedding.json) |
-| Table V, 14 single-term deletions | [robustness.py](robustness.py) | [deleted_terms](results/robustness.json) |
+| Table V, field scale and title overlap | [controls.py](controls.py), [embedding.py](embedding.py) | [Controls](results/controls.json), [BGE subset](results/embedding.json) |
+| Endpoint transitions and matched review budgets | [controls.py](controls.py) | [Endpoint and review counts](results/controls.json) |
+| Table VI, 14 single-term deletions | [robustness.py](robustness.py) | [deleted_terms](results/robustness.json) |
 
 ## Reproduce
 
@@ -29,7 +31,7 @@ Run from the repository root with Python 3.10+, GNU Make, curl and sha256sum. Th
 
 - `make test` runs the offline tests.
 - `make data` downloads and verifies the [ACL Citation Dataset](https://github.com/citation-minami-lab/acl-citation-dataset) main ZIP. The SHA-256 in the Makefile pins revision 2817a40789373ce54e9dbafea64c016290bf105b. If the branch changes, supply the original archive as ACL-Citation-Dataset.zip. The check rejects changed inputs.
-- `make reproduce` runs the word-count, TF-IDF, deletion and exact-count experiments. It then renders all five PDFs, including the supplementary histogram. The embedding panel uses committed aggregate results.
+- `make reproduce` runs the word-count, TF-IDF, deletion, review, field-scale, title-overlap and exact-count experiments. It then renders all five PDFs, including the supplementary histogram. The embedding panel uses committed aggregate results.
 - `make reproduce-full PYTHON=/path/to/python` also regenerates the embedding results before the other steps. Use an interpreter with NumPy and sentence-transformers. If no matching local embeddings-cache.npz exists, the script downloads [BAAI/bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5) and encodes 44,921 distinct texts locally. No private text or credentials are needed. The original GPU run used [this script](kaggle/embed.py), sentence-transformers 5.7.0 and torch 2.11.0. This repository excludes raw data and the vector cache. Encoder revisions, libraries and hardware can change floating-point results.
 - `make figures` rebuilds the PDFs using the committed figure inputs. Run `python3 -B strip.py` first if you edited the strip data.
 
@@ -42,6 +44,15 @@ Run from the repository root with Python 3.10+, GNU Make, curl and sha256sum. Th
 [robustness.py](robustness.py) fits IDF on file 1. [robustness.json](results/robustness.json) compares counts and TF-IDF on 39,967 pairs from files 2–8. Each of the 14 terms shared between the witness sentences and reference fields is removed individually before recomputing vectors. Deletion counts are exact. The observed optimum is the first best shared weight on the 101-point grid. Equal field norms instead allow a separate weight for each reference. Cited titles can recur across files.
 
 [embedding.py](embedding.py) embeds each sentence, title and abstract separately. [embedding.json](results/embedding.json) reports both the full sample and the same files 2–8 under parts_2_8. TF-IDF and embedding reversal counts are numerical. [strip.py](strip.py) renders the three representations using only unstable pairs and a shared vertical scale. Each panel is sorted independently. The older pilot scripts use different sampling or grid conventions.
+
+## Interpreting the controls
+
+[controls.py](controls.py) runs with the Python standard library as part of `make reproduce`. After `make data`, run `python3 -B controls.py` to repeat just these checks. The BGE row uses `parts_2_8` and its `unseen` subset in [embedding.json](results/embedding.json). Recompute those with `make reproduce-full`.
+
+- **Endpoint agreement.** Keys in `endpoints` give the start sign, end sign and number of interior reversals. Of 36,523 pairs with matching nonzero endpoint signs, 55 recorded and 31 swapped winners reversed twice. Two other double reversals began with a tie.
+- **Review budget.** At weight 0.2 a strict error has margin below −1e−12. The local rule flags pairs with a reversal inside a radius of 0.01, 0.05 or 0.10. The comparison selects the same number of smallest absolute margins, with archive order breaking ties. At radius 0.05 the two rules catch 468 and 489 errors in 1,054 reviews. The precision difference is local minus margin in percentage points. For each of 2,000 draws, Python's random.Random(2123) resamples whole papers and both rules use the resampled local budget. The interval uses sorted draws 50 and 1,950 (one-based).
+- **Field length.** The unit variants normalize the title and abstract individually before mixing. This makes weight 1 agree with the bisector for each pair. For counts the fraction with a switch drops from 17.16% to 9.69%, while recovery at weight 0.2 drops from 89.08% to 85.77%. Reversal counts for these variants are numerical. BGE already uses unit fields.
+- **Title overlap.** The 14,076 pairs in `unseen` come from 3,647 citing papers in files 2–8. Neither lowercased title matches a title used to fit IDF in file 1. This checks exact string overlap within ACL. It cannot exclude aliases or encoder pretraining exposure. No grid search is used on this subset.
 
 ## Data attribution
 
