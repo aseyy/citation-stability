@@ -2,6 +2,27 @@
 
 Two masked sentences and two known references admit two assignments. Each document vector is a title plus a shared weight times its abstract, normalized after mixing. The sign of the difference between the two total cosine scores selects an assignment. A hit means agreement with the recorded citations. Checking scientific support requires reading the references.
 
+## Source code for the paper
+
+The implementation for equation (9) is in [sensitivitas_bobot.py](sensitivitas_bobot.py#L22-L28). Each row stores the two coefficients of the numerator and the three coefficients of the squared norm, in ascending powers of the abstract weight. This shortened version computes the recorded assignment score minus the swapped score.
+
+```python
+from math import sqrt
+
+def margin(rows, w):
+    def score(row):
+        p, q, r, s, u = row
+        return (p + w*q) / sqrt(r + w*s + w*w*u)
+    return score(rows[0]) - score(rows[1])
+```
+
+| Paper result | Implementation | Output |
+| --- | --- | --- |
+| Tables I and III, raw-count example and recovery | [experiment.py](experiment.py) | [summary.json](results/summary.json) |
+| Table II, exact reversal counts | [certify.py](certify.py) | [certificates.json](results/certificates.json) |
+| Table IV, common set of 39,967 pairs | [robustness.py](robustness.py), [embedding.py](embedding.py) | [Term weights](results/robustness.json), [BGE](results/embedding.json) |
+| Table V, 14 single-term deletions | [robustness.py](robustness.py) | [deleted_terms](results/robustness.json) |
+
 ## Reproduce
 
 Run from the repository root with Python 3.10+, GNU Make, curl and sha256sum. The plots need pdfLaTeX with standalone, TikZ and PGFPlots 1.18. The main experiments use the Python standard library.
