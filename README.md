@@ -23,7 +23,8 @@ def margin(rows, w):
 | Table IV, common set of 39,967 pairs | [robustness.py](robustness.py), [embedding.py](embedding.py) | [Term weights](results/robustness.json), [BGE](results/embedding.json) |
 | Table V, field scale and title overlap | [controls.py](controls.py), [embedding.py](embedding.py) | [Controls](results/controls.json), [BGE subset](results/embedding.json) |
 | Endpoint transitions and matched review budgets | [controls.py](controls.py) | [Endpoint and review counts](results/controls.json) |
-| Table VI, 14 single-term deletions | [robustness.py](robustness.py) | [deleted_terms](results/robustness.json) |
+| Table VI, median effective weights | [controls.py](controls.py) | [scales](results/controls.json) |
+| Table VII, 14 single-term deletions | [robustness.py](robustness.py) | [deleted_terms](results/robustness.json) |
 
 ## Reproduce
 
@@ -51,8 +52,21 @@ Run from the repository root with Python 3.10+, GNU Make, curl and sha256sum. Th
 
 - **Endpoint agreement.** Keys in `endpoints` give the start sign, end sign and number of interior reversals. Of 36,523 pairs with matching nonzero endpoint signs, 55 recorded and 31 swapped winners reversed twice. Two other double reversals began with a tie.
 - **Review budget.** At weight 0.2 a strict error has margin below −1e−12. The local rule flags pairs with a reversal inside a radius of 0.01, 0.05 or 0.10. The comparison selects the same number of smallest absolute margins, with archive order breaking ties. At radius 0.05 the two rules catch 468 and 489 errors in 1,054 reviews. The precision difference is local minus margin in percentage points. For each of 2,000 draws, Python's random.Random(2123) resamples whole papers and both rules use the resampled local budget. The interval uses sorted draws 50 and 1,950 (one-based).
-- **Field length.** The unit variants normalize the title and abstract individually before mixing. This makes weight 1 agree with the bisector for each pair. For counts the fraction with a switch drops from 17.16% to 9.69%, while recovery at weight 0.2 drops from 89.08% to 85.77%. Reversal counts for these variants are numerical. BGE already uses unit fields.
+- **Field length.** The unit variants normalize each title and abstract separately. At weight 1 this gives the bisector. BGE already uses unit fields. On the same nominal interval, 17.16% of word-count pairs reverse with the original fields and 9.69% with unit fields. Separate normalization changes how far the documents move. The scale check below quantifies that difference.
 - **Title overlap.** The 14,076 pairs in `unseen` come from 3,647 citing papers in files 2–8. Neither lowercased title matches a title used to fit IDF in file 1. This checks exact string overlap within ACL. It cannot exclude aliases or encoder pretraining exposure. No grid search is used on this subset.
+
+## Matching the median effective weight
+
+For a unit-field weight w, the effective coefficient of the original abstract is w times the ratio of title norm to abstract norm. For each lexical representation, `scale_check` takes the median m of the 79,934 ratios from both positions of all 39,967 evaluation pairs, counting repeated references at every occurrence. It uses no outcome labels. Scaling the abstract by c multiplies the linear coefficients by c and the quadratic coefficient by c². This lets the same numerical solver cover weights from 0 to c.
+
+| Fields and weight range | Counts with a reversal | TF-IDF with a reversal |
+| --- | ---: | ---: |
+| Original [0, 1] | 17.16% | 11.21% |
+| Unit [0, 1/m] | 16.95% | 11.25% |
+| Original [0, m] | 9.97% | 8.21% |
+| Unit [0, 1] | 9.69% | 8.21% |
+
+In [controls.json](results/controls.json), `scales` reports the median ratio, the number of pairs reversing on each adjusted range and recovery at unit weight 0.2/m. For counts, rescaling brings the reversal rate close to the original rate, yet 523 pairs reverse under just one of the two paths. This is `different_stability`. The separate `different_decision` count compares the signs at original weight 0.2 and unit weight 0.2/m, including ties. These post hoc checks match a median across references, not the weight of each reference. Only the original raw-count path on [0, 1] has a corpus-wide exact certificate.
 
 ## Data attribution
 

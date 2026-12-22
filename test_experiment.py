@@ -138,3 +138,23 @@ class ControlTests(unittest.TestCase):
         from controls import title_overlap
         self.assertEqual(title_overlap({'a'}, 'A','B'),1)
         self.assertEqual(title_overlap({'a'}, 'b','c'),0)
+
+    def test_rescaling_reparametrizes_the_entire_margin(self):
+        from controls import rescale
+        rows = [(1,2,4,6,9), (2,-1,5,1,3)]
+        for c in (.15, 6.25):
+            for w in (0, .2, .75, 1):
+                self.assertAlmostEqual(margin(rescale(rows,c),w), margin(rows,c*w))
+
+    def test_median_scale_and_open_interval(self):
+        from controls import scale_check
+        # w* is 1/4 in all four occurrences. Only one pair reverses,
+        # at original weight 1/4, exactly the end of the short path.
+        first = (1,-4,1,0,16)
+        zero = (0,0,1,0,16)
+        result = scale_check([(first,zero), (zero,zero)])
+        self.assertEqual(result['median_ratio'], .25)
+        self.assertEqual(result['short_unstable'], 0)
+        self.assertEqual(result['matched_unstable'], 1)
+        self.assertEqual(result['matched_hits'], 1)
+        self.assertEqual(result['different_stability'], 0)

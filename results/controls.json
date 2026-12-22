@@ -68,6 +68,26 @@
       }
     }
   },
+  "scales": {
+    "counts": {
+      "different_decision": 723,
+      "different_stability": 523,
+      "matched_hits": 35673,
+      "matched_unstable": 6776,
+      "median_ratio": 0.161406642392489,
+      "pairs": 39967,
+      "short_unstable": 3984
+    },
+    "tfidf": {
+      "different_decision": 307,
+      "different_stability": 231,
+      "matched_hits": 37281,
+      "matched_unstable": 4498,
+      "median_ratio": 0.20752963415732656,
+      "pairs": 39967,
+      "short_unstable": 3282
+    }
+  },
   "title_overlap": {
     "0": 14076,
     "1": 16970,

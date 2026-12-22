@@ -4,6 +4,7 @@ from itertools import combinations
 import json
 from math import sqrt
 from random import Random
+from statistics import median
 
 from experiment import OUT, candidates, coefficients, documents, margin, reversals, sign
 from robustness import bisector_margin, fit, weighted_rows
@@ -20,6 +21,30 @@ def title_overlap(titles, first, second):
 def unit_fields(rows):
     # Divide the two fields separately before mixing, keeping the queries fixed.
     return [(p/sqrt(r), q/sqrt(u), 1, s/sqrt(r*u), 1) for p,q,r,s,u in rows]
+
+
+def rescale(rows, factor):
+    """Express M(factor * w) on the root finder's standard interval [0, 1]."""
+    return [(p, q*factor, r, s*factor, u*factor**2) for p,q,r,s,u in rows]
+
+
+def scale_check(pairs):
+    """Match the median effective weight, counting both references in each pair."""
+    m = median(sqrt(r/u) for pair in pairs for _,_,r,_,u in pair)
+    stats = Counter()
+    for rows in pairs:
+        unit = unit_fields(rows)
+        matched = rescale(unit, 1/m)
+        roots = reversals(rows)
+        shifted = reversals(matched)
+        assert len(shifted) <= 3
+        assert abs(margin(matched,.2) - margin(unit,.2/m)) < 1e-12
+        stats.update(short_unstable=int(bool(reversals(rescale(rows,m)))),
+                     matched_unstable=int(bool(shifted)),
+                     matched_hits=int(margin(matched,.2)>1e-12),
+                     different_stability=int(bool(roots) != bool(shifted)),
+                     different_decision=int(sign(margin(rows,.2)) != sign(margin(matched,.2))))
+    return dict(median_ratio=m, pairs=len(pairs), **stats)
 
 
 def compare(ordered, radius):
@@ -72,6 +97,7 @@ def run():
     overlap, endpoints = Counter(), Counter()
     common, unseen = defaultdict(Counter), defaultdict(Counter)
     records = []
+    lexical = defaultdict(list)
     papers = new_papers = 0
     for part in range(1,9):
         for paper in documents([part]):
@@ -93,6 +119,7 @@ def run():
                 overlap[seen] += 1
                 has_new |= seen == 0
                 for name, rows in [('counts',raw), ('tfidf',weighted_rows((a,b),idf,fallback))]:
+                    lexical[name].append(rows)
                     unit = unit_fields(rows)
                     assert abs(margin(unit,1)-bisector_margin(rows)) < 1e-12
                     for label, test in [(name,rows), (name+'_unit',unit)]:
@@ -108,7 +135,8 @@ def run():
             new_papers += has_new
     assert len(records)==44923 and papers==6932 and sum(overlap.values())==39967
     assert overlap[0]==14076 and common['counts']['unstable']==6859
-    report = dict(endpoints=endpoints, title_overlap=overlap, common=common,
+    scales = {name: scale_check(pairs) for name,pairs in lexical.items()}
+    report = dict(scales=scales, endpoints=endpoints, title_overlap=overlap, common=common,
                   unseen=unseen, unseen_papers=new_papers, review=review(records))
     text = json.dumps(report, indent=2, sort_keys=True)
     (OUT/'controls.json').write_text(text+'\n')
