@@ -22,9 +22,12 @@ def margin(rows, w):
 | Table II, exact reversal counts | [certify.py](certify.py) | [certificates.json](results/certificates.json) |
 | Table IV, common set of 39,967 pairs | [robustness.py](robustness.py), [embedding.py](embedding.py) | [Term weights](results/robustness.json), [BGE](results/embedding.json) |
 | Table V, field scale and title overlap | [controls.py](controls.py), [embedding.py](embedding.py) | [Controls](results/controls.json), [BGE subset](results/embedding.json) |
-| Endpoint transitions and matched review budgets | [controls.py](controls.py) | [Endpoint and review counts](results/controls.json) |
+| Figure 4, precision at matched review budgets | [controls.py](controls.py) | [Review counts](results/controls.json), [plot data](results/review.dat) |
 | Table VI, median effective weights | [controls.py](controls.py) | [scales](results/controls.json) |
 | Table VII, 14 single-term deletions | [robustness.py](robustness.py) | [deleted_terms](results/robustness.json) |
+| Table VIII, sensitivity to reused abstracts | [controls.py](controls.py) | [abstract_screen](results/controls.json) |
+
+The metadata check groups references from eligible pairs by exact abstract text. Title keys retain only ASCII letters and digits after lowercasing. We flag a pair if either abstract occurs with multiple title keys anywhere in the sample. Of 8,794 distinct abstracts, 21 met this criterion. The filtered word-count analysis excludes 1,116 pairs. This is a sensitivity check, since title variants can trigger the screen and some mismatches can escape it. The main analysis keeps all eligible pairs.
 
 ## Reproduce
 
@@ -32,7 +35,7 @@ Run from the repository root with Python 3.10+, GNU Make, curl and sha256sum. Th
 
 - `make test` runs the offline tests.
 - `make data` downloads and verifies the [ACL Citation Dataset](https://github.com/citation-minami-lab/acl-citation-dataset) main ZIP. The SHA-256 in the Makefile pins revision 2817a40789373ce54e9dbafea64c016290bf105b. If the branch changes, supply the original archive as ACL-Citation-Dataset.zip. The check rejects changed inputs.
-- `make reproduce` runs the word-count, TF-IDF, deletion, review, field-scale, title-overlap and exact-count experiments. It then renders all five PDFs, including the supplementary histogram. The embedding panel uses committed aggregate results.
+- `make reproduce` runs the word-count, TF-IDF, deletion, review, field-scale, title-overlap, abstract-reuse and exact-count experiments. It then renders all six PDFs, including the supplementary histogram. The embedding panel uses committed aggregate results.
 - `make reproduce-full PYTHON=/path/to/python` also regenerates the embedding results before the other steps. Use an interpreter with NumPy and sentence-transformers. If no matching local embeddings-cache.npz exists, the script downloads [BAAI/bge-small-en-v1.5](https://huggingface.co/BAAI/bge-small-en-v1.5) and encodes 44,921 distinct texts locally. No private text or credentials are needed. The original GPU run used [this script](kaggle/embed.py), sentence-transformers 5.7.0 and torch 2.11.0. This repository excludes raw data and the vector cache. Encoder revisions, libraries and hardware can change floating-point results.
 - `make figures` rebuilds the PDFs using the committed figure inputs. Run `python3 -B strip.py` first if you edited the strip data.
 

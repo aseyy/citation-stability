@@ -1,0 +1,19 @@
+\documentclass[tikz,border=2pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}
+\begin{axis}[chart,width=9.4cm,height=6.2cm,ybar,bar width=21pt,
+    xlabel={Pairs reviewed},ylabel={Review precision (\%)},
+    xtick={0,1,2},xticklabels={233,{1,054},{2,310}},xmin=-.55,xmax=2.55,
+    ymin=0,ymax=56,ytick={0,10,20,30,40,50},
+    legend style={at={(.5,1.02)},anchor=south,legend columns=2,
+      font=\footnotesize,draw=none,/tikz/every even column/.append style={column sep=7pt}},
+    nodes near coords,nodes near coords style={font=\scriptsize,text=ink,
+      /pgf/number format/.cd,fixed,precision=1,fixed zerofill}]
+\addplot[fill=sea,draw=none] table[x expr=\coordindex,y=local]{../results/review.dat};
+\addlegendentry{Nearby reversal}
+\addplot[fill=rust,draw=none] table[x expr=\coordindex,y=margin]{../results/review.dat};
+\addlegendentry{Small margin}
+\end{axis}
+\end{tikzpicture}
+\end{document}

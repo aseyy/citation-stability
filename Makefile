@@ -28,6 +28,6 @@ test:
 	$(PYTHON) -B -m unittest
 
 figures:
-	cd figures && for name in accuracy crossings geometry witness strip; do \
+	cd figures && for name in accuracy crossings geometry witness strip review; do \
 	  pdflatex -halt-on-error -interaction=batchmode $$name.tex || exit 1; \
 	done

@@ -1,4 +1,20 @@
 {
+  "abstract_screen": {
+    "abstracts": 8794,
+    "flagged": {
+      "hits": 932,
+      "pairs": 1116,
+      "triple": 0,
+      "unstable": 253
+    },
+    "retained": {
+      "hits": 39033,
+      "pairs": 43807,
+      "triple": 1,
+      "unstable": 7473
+    },
+    "reused": 21
+  },
   "common": {
     "counts": {
       "bisector_hits": 35579,

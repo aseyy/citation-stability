@@ -6,6 +6,18 @@ from sensitivitas_bobot import margin, sign
 
 
 class DecisionTests(unittest.TestCase):
+    def test_abstract_reuse_across_pairs(self):
+        from controls import abstract_screen
+        pairs = [
+            (("A-2", "one"), ("B", "two"), True, 3),
+            (("A 2", "one"), ("C", "three"), False, 0),
+            (("D", "three"), ("E", "four"), True, 1),
+        ]
+        audit = abstract_screen(pairs)
+        self.assertEqual((audit["abstracts"], audit["reused"]), (4, 1))
+        self.assertEqual(audit["retained"], dict(pairs=1, hits=1, unstable=1, triple=1))
+        self.assertEqual(audit["flagged"], dict(pairs=2, hits=1, unstable=1, triple=0))
+
     def test_anchor_and_filters(self):
         data = dict(Sentences=['word %cite{X2026}%','%cite{X}%','word','%cite{Y}% test'],
                     CitedPaperIndexList=[[1],[1],[1,2],[2]], CitedNumberList=[1,1,2,1],
